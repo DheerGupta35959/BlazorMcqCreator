@@ -1,0 +1,128 @@
+﻿@page "/"
+@using System.Text.Json
+@using BlazorMcqCreator.Models
+@rendermode InteractiveServer
+
+<PageTitle>MCQ Creator</PageTitle>
+
+<div class="container mt-5">
+    <!-- Minimal Header -->
+    <div class="text-center mb-5">
+        <h1 class="h2 text-dark mb-2">MCQ Creator</h1>
+        <p class="text-muted">Transform documents into multiple choice questions</p>
+    </div>
+
+    <!-- Clean Form -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <EditForm Model="@formModel" OnValidSubmit="@HandleSubmit">
+                        <DataAnnotationsValidator />
+
+                        <!-- File Upload -->
+                        <div class="mb-4">
+                            <label for="fileInput" class="form-label fw-medium">Document</label>
+                            <InputFile id="fileInput" OnChange="@HandleFileSelected" class="form-control"
+                                accept=".pdf,.txt" />
+                            <div class="form-text">PDF or TXT files, max 10MB</div>
+                            <ValidationMessage For="@(() => formModel.UploadedFile)" class="text-danger small" />
+                        </div>
+
+                        <!-- Settings Row -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="mcqCount" class="form-label fw-medium">Number of Questions</label>
+                                <InputNumber id="mcqCount" @bind-Value="formModel.McqCount" class="form-control" min="3"
+                                    max="50" />
+                                <ValidationMessage For="@(() => formModel.McqCount)" class="text-danger small" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="tone" class="form-label fw-medium">Tone</label>
+                                <InputSelect id="tone" @bind-Value="formModel.Tone" class="form-select">
+                                    @foreach (var tone in FormModel.AvailableTones)
+                                    {
+                                        <option value="@tone">@tone</option>
+                                    }
+                                </InputSelect>
+                                <ValidationMessage For="@(() => formModel.Tone)" class="text-danger small" />
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-primary px-4 py-2" disabled="@isLoading">
+                                @if (isLoading)
+                                {
+                                    <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                                    <span>Creating...</span>
+                                }
+                                else
+                                {
+                                    <span>Create MCQs</span>
+                                }
+                            </button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+
+            <!-- Error Message -->
+            @if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <div class="alert alert-danger mt-4" role="alert">
+                    @errorMessage
+                </div>
+            }
+
+            <!-- Results -->
+            @if (mcqTableData?.Any() == true)
+            {
+                <div class="card border-0 shadow-sm mt-4">
+                    <div class="card-header bg-white border-bottom py-3">
+                        <h5 class="mb-0">Generated Questions (@mcqTableData.Count)</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-borderless mb-0">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th scope="col" class="border-0">#</th>
+                                        <th scope="col" class="border-0">Question</th>
+                                        <th scope="col" class="border-0">Choices</th>
+                                        <th scope="col" class="border-0">Answer</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (int i = 0; i < mcqTableData.Count; i++)
+                                    {
+                                        <tr class="border-bottom">
+                                            <td class="text-muted">@(i + 1)</td>
+                                            <td>@mcqTableData[i].MCQ</td>
+                                            <td><small class="text-muted">@mcqTableData[i].Choices</small></td>
+                                            <td><span class="badge bg-success">@mcqTableData[i].Correct</span></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- Review -->
+            @if (!string.IsNullOrEmpty(reviewText))
+            {
+                <div class="card border-0 shadow-sm mt-4">
+                    <div class="card-header bg-white border-bottom py-3">
+                        <h5 class="mb-0">Expert Review</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted mb-0">@reviewText</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
